@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ГДИС — Тренажёр ❄️🏂</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #1a365d;
+            --primary-light: #2c5282;
+            --accent: #4299e1;
+            --accent-light: #63b3ed;
+            --snow: #e2e8f0;
+            --bg-dark: #0f172a;
+            --bg-card: rgba(255, 255, 255, 0.95);
+            --text: #1e293b;
+            --text-light: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --gradient: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 50%, #1a4971 100%);
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--gradient);
+            min-height: 100vh;
+            color: var(--text);
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* Снежинки */
+        .snowflakes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            color: white;
+            font-size: 1em;
+            opacity: 0.8;
+            animation: fall linear infinite;
+            text-shadow: 0 0 5px rgba(255,255,255,0.5);
+        }
+        
+        @keyframes fall {
+            0% {
+                transform: translateY(-10px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0.3;
+            }
+        }
+        
+        /* Сноубордист */
+        .snowboarder {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            font-size: 60px;
+            z-index: 1;
+            animation: slide 8s ease-in-out infinite;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+        }
+        
+        @keyframes slide {
+            0%, 100% { transform: translateX(0) rotate(-5deg); }
+            50% { transform: translateX(-30px) rotate(5deg); }
+        }
+        
+        .snowboarder-2 {
+            position: fixed;
+            bottom: 30px;
+            left: 20px;
+            font-size: 50px;
+            z-index: 1;
+            animation: slide2 10s ease-in-out infinite;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+        }
+        
+        @keyframes slide2 {
+            0%, 100% { transform: translateX(0) scaleX(-1) rotate(5deg); }
+            50% { transform: translateX(20px) scaleX(-1) rotate(-5deg); }
+        }
+        
+        /* Горы на фоне */
+        .mountains {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 200px;
+            z-index: 0;
+            opacity: 0.15;
+        }
+        
+        .mountain {
+            position: absolute;
+            bottom: 0;
+            width: 0;
+            height: 0;
+            border-left: 200px solid transparent;
+            border-right: 200px solid transparent;
+            border-bottom: 200px solid white;
+        }
+        
+        .mountain:nth-child(1) { left: 5%; border-bottom-width: 150px; }
+        .mountain:nth-child(2) { left: 25%; border-bottom-width: 180px; }
+        .mountain:nth-child(3) { left: 50%; border-bottom-width: 160px; }
+        .mountain:nth-child(4) { left: 70%; border-bottom-width: 190px; }
+        .mountain:nth-child(5) { left: 85%; border-bottom-width: 140px; }
+        
+        /* Layout */
+        .app {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+            z-index: 2;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 320px;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255,255,255,0.1);
+            padding: 20px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 10;
+            transition: transform 0.3s ease;
+        }
+        
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .sidebar::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.05);
+        }
+        
+        .sidebar::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 3px;
+        }
+        
+        .sidebar-header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .sidebar-header h1 {
+            color: white;
+            font-size: 1.5em;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+        
+        .sidebar-header .subtitle {
+            color: var(--accent-light);
+            font-size: 0.85em;
+        }
+        
+        .random-btn {
+            width: 100%;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, var(--accent) 0%, #3182ce 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(66, 153, 225, 0.4);
+        }
+        
+        .random-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(66, 153, 225, 0.6);
+        }
+        
+        .random-btn:active {
+            transform: translateY(0);
+        }
+        
+        .nav-list {
+            list-style: none;
+        }
+        
+        .nav-item {
+            margin-bottom: 4px;
+        }
+        
+        .nav-link {
+            display: block;
+            padding: 10px 14px;
+            color: #cbd5e1;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 0.85em;
+            line-height: 1.4;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+        }
+        
+        .nav-link:hover {
+            background: rgba(66, 153, 225, 0.15);
+            color: white;
+            border-left-color: var(--accent);
+        }
+        
+        .nav-link.active {
+            background: rgba(66, 153, 225, 0.25);
+            color: white;
+            border-left-color: var(--accent-light);
+            font-weight: 600;
+        }
+        
+        .nav-link .q-num {
+            display: inline-block;
+            background: var(--accent);
+            color: white;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 22px;
+            font-size: 0.75em;
+            font-weight: 700;
+            margin-right: 8px;
+            flex-shrink: 0;
+        }
+        
+        /* Main content */
+        .main {
+            margin-left: 320px;
+            flex: 1;
+            padding: 40px;
+            max-width: 1000px;
+        }
+        
+        .question-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 35px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: transform 0.3s ease;
+        }
+        
+        .question-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .question-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--snow);
+        }
+        
+        .question-number {
+            background: var(--gradient);
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.2em;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(26, 54, 93, 0.3);
+        }
+        
+        .question-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1.4;
+        }
+        
+        .answer-section {
+            margin-top: 20px;
+        }
+        
+        .answer-toggle {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .answer-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+        }
+        
+        .answer-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        .answer-content.visible {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .answer-text {
+            font-size: 1em;
+            line-height: 1.7;
+            color: var(--text);
+            margin-bottom: 15px;
+        }
+        
+        .answer-text p {
+            margin-bottom: 12px;
+        }
+        
+        .answer-text strong {
+            color: var(--primary);
+        }
+        
+        .formula-block {
+            background: #f1f5f9;
+            border-left: 4px solid var(--accent);
+            padding: 15px 20px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            overflow-x: auto;
+        }
+        
+        .formula-block .formula {
+            font-size: 1.1em;
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .formula-block .vars {
+            font-size: 0.85em;
+            color: var(--text-light);
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .image-block {
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .image-block img {
+            max-width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            border: 2px solid var(--snow);
+        }
+        
+        .image-caption {
+            margin-top: 10px;
+            font-size: 0.85em;
+            color: var(--text-light);
+            font-style: italic;
+        }
+        
+        .image-filename {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.8em;
+            font-family: monospace;
+            margin-top: 8px;
+        }
+        
+        .highlight-box {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-left: 4px solid var(--warning);
+            padding: 15px 20px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .highlight-box strong {
+            color: #92400e;
+        }
+        
+        .info-box {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            border-left: 4px solid var(--accent);
+            padding: 15px 20px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        ul.answer-list {
+            margin: 10px 0 10px 25px;
+            line-height: 1.8;
+        }
+        
+        ul.answer-list li {
+            margin-bottom: 5px;
+        }
+        
+        /* Mobile menu toggle */
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 100;
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            font-size: 1.5em;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .main {
+                margin-left: 0;
+                padding: 20px;
+                padding-top: 70px;
+            }
+            
+            .menu-toggle {
+                display: block;
+            }
+            
+            .snowboarder, .snowboarder-2 {
+                font-size: 35px;
+            }
+        }
+        
+        /* Progress indicator */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 320px;
+            right: 0;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            z-index: 5;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--success));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        @media (max-width: 768px) {
+            .progress-bar {
+                left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Снежинки -->
+    <div class="snowflakes" id="snowflakes"></div>
+    
+    <!-- Горы -->
+    <div class="mountains">
+        <div class="mountain"></div>
+        <div class="mountain"></div>
+        <div class="mountain"></div>
+        <div class="mountain"></div>
+        <div class="mountain"></div>
+    </div>
+    
+    <!-- Сноубордисты -->
+    <div class="snowboarder">🏂</div>
+    <div class="snowboarder-2">⛷️</div>
+    
+    <!-- Кнопка меню для мобильных -->
+    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+    
+    <!-- Прогресс-бар -->
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+    
+    <div class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h1>❄️ ГДИС ❄️</h1>
+                <div class="subtitle">Тренажёр для подготовки</div>
+            </div>
+            
+            <button class="random-btn" onclick="showRandom()">
+                🎲 5 случайных вопросов
+            </button>
+            
+            <ul class="nav-list" id="navList">
+                <!-- Заполняется JS -->
+            </ul>
+        </aside>
+        
+        <!-- Main content -->
+        <main class="main" id="mainContent">
+            <!-- Заполняется JS -->
+        </main>
+    </div>
+
+    <script>
+        // Данные вопросов
+        const questions = [
+            {
+                id: 1,
+                title: "Цели и задачи гидродинамических исследований скважин",
+                answer: `
+                    <p><strong>ГДИС</strong> — система мероприятий по специальным программам (дизайнам), включающих замер дебита н/г/в, устьевых и забойных давлений и температур (в т.ч. распределения по стволу) с целью получения продуктивных характеристик пласта и скважины.</p>
+                    
+                    <p>Также ГДИС можно определить как область науки о разработке месторождений, которая изучает свойства скважины и пласта на основе данных о давлениях в ответ на изменение режима работы скважины.</p>
+                    
+                    <div class="highlight-box">
+                        <strong>Методология:</strong> интерпретация = <strong>обратная задача</strong>. По известным входному (дебит) и выходному (забойное давление) сигналам подбираются параметры системы «пласт–скважина». Обычно подбирается несколько систем, удовлетворяющих сигналам.
+                    </div>
+                    
+                    <p><strong>Цели ГДИС:</strong></p>
+                    <ul class="answer-list">
+                        <li><strong>Стадия разведки:</strong> выявление общей картины неоднородности свойств пласта по площади</li>
+                        <li><strong>Стадия разработки:</strong> уточнение гидродинамических свойств разрабатываемого объекта; получение информации о динамике процессов разработки для её регулирования; определение технологической эффективности мероприятий по интенсификации добычи</li>
+                    </ul>
+                    
+                    <p><strong>Задачи ГДИС:</strong></p>
+                    <ul class="answer-list">
+                        <li>Определение фильтрационных параметров пластов</li>
+                        <li>Уточнение геологического строения месторождения</li>
+                        <li>Оценка энергетического состояния залежей</li>
+                        <li>Подбор оптимального режима и способа эксплуатации</li>
+                        <li>Оценка качества вскрытия и состояния призабойной зоны</li>
+                        <li>Контроль эффективности мероприятий воздействия на пласт</li>
+                    </ul>
+                    
+                    <p><strong>Основные параметры, определяемые по результатам ГДИС:</strong> тип флюида и начальный дебит; начальное пластовое давление; фактический коэффициент продуктивности (приёмистости); скин-фактор; эффективный радиус скважины; проницаемость пласта и ПЗ; коэффициент гидропроводности, подвижности, пьезопроводности; среднее пластовое давление; забойное давление; область дренирования.</p>
+                    
+                    <p><strong>Дополнительные параметры:</strong> тип модели течения; наличие разломов, границ пластов, расстояние до границы; потенциально возможный дебит и коэффициент продуктивности; полудлина трещины; безразмерная удельная проводимость трещины; коэффициент ВСС; эффективная длина ГС; коэффициент перетока в двупоровой модели; отношение упругоёмкостей матрицы и трещин; давление ГРП; отношение kv/kh; механический и геометрический скин-факторы; подтверждение гидродинамической связанности пласта; оценка минимально связанного объёма запасов.</p>
+                    
+                    <div class="image-block">
+                        <img src="img_q1_1.PNG" alt="Прямая и обратная задача">
+                        <div class="image-caption">Схема «прямая задача vs обратная задача» (входной сигнал → система → выходной сигнал)</div>
+                        <div class="image-filename">img_q1_1.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 2,
+                title: "Основные требования отраслевых стандартов и технических регламентов о порядке и периодичности проведения исследований",
+                answer: `
+                    <p>Основной документ: <strong>РД 153-39.0-109-01</strong> «Комплексирование и этапность выполнения геофизических, гидродинамических и геохимических исследований».</p>
+                    
+                    <p>Периодичность и порядок проведения исследований жёстко увязываются с <strong>проектной (технологической) документацией месторождения</strong>.</p>
+                    
+                    <div class="info-box">
+                        <strong>Литература:</strong> «Методические указания по комплексированию и этапности выполнения геофизических, гидродинамических и геохимических исследований нефтяных и нефтегазовых месторождений», РД 153-39.0-190-01, 2002 г. (ответственный исполнитель Р.Г. Шагиев)
+                    </div>
+                `
+            },
+            {
+                id: 3,
+                title: "Фильтрационные параметры: пористость, проницаемость, сжимаемость, понятие скорости фильтрации",
+                answer: `
+                    <p>Однородный изотропный пласт характеризуется: <strong>эффективная толщина h, пористость φ, общая сжимаемость c, насыщенность S, проницаемость k</strong>.</p>
+                    
+                    <p><strong>Пористость:</strong></p>
+                    <ul class="answer-list">
+                        <li>Общая: φ_общ = V_всех пор / V_породы</li>
+                        <li>Эффективная (открытая): φ_эфф = V_связанных пор / V_породы</li>
+                        <li>Пески: 0,14–0,25; песчаники: 0,1–0,3 (промышленные притоки газа получены при φ&lt;0,05!)</li>
+                        <li>Фиктивный грунт: φ зависит только от укладки шариков, не от их размера (макс 47,6%, мин 25,8%)</li>
+                    </ul>
+                    
+                    <p><strong>Проницаемость</strong> — способность породы пропускать флюид:</p>
+                    <ul class="answer-list">
+                        <li><strong>Абсолютная k</strong> (м²/мД) — постоянна, определяется по керну</li>
+                        <li><strong>Фазовая</strong> (kн, kв, kг) — при многофазной фильтрации</li>
+                        <li><strong>Относительная</strong> k_от = k_фазовая / k_абс</li>
+                        <li>При остаточной насыщенности движение фазы прекращается</li>
+                    </ul>
+                    
+                    <p><strong>Сжимаемость:</strong></p>
+                    <div class="formula-block">
+                        <div class="formula">c = −(1/V)(∂V/∂p) = (1/ρ)(∂ρ/∂p)</div>
+                        <div class="formula">c_t = S_o·c_o + S_w·c_w + S_g·c_g + c_ф</div>
+                        <div class="vars">c_o = 2,2·10⁻⁴; c_w = 4,4·10⁻⁵; c_g = 7,3·10⁻³ 1/атм</div>
+                    </div>
+                    
+                    <p><strong>Скорость фильтрации:</strong></p>
+                    <div class="formula-block">
+                        <div class="formula">u = q/A = −(k/μ)·dP/dx</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q3_1.PNG" alt="Кривые ОФП">
+                        <div class="image-caption">Кривые ОФП вода/нефть (с подписями K_max н, K_max в, S_ов, S_он)</div>
+                        <div class="image-filename">img_q3_1.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q3_2.PNG" alt="Трёхфазная диаграмма ОФП">
+                        <div class="image-caption">Трёхфазная диаграмма ОФП (область трёхфазного потока: нефть 23–50%, вода 33–64%, газ 14–33%)</div>
+                        <div class="image-filename">img_q3_2.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 4,
+                title: "Закон Дарси, допущения закона Дарси",
+                answer: `
+                    <div class="formula-block">
+                        <div class="formula">Q/A = −(k/μ)(ΔP/Δx)</div>
+                        <div class="formula">В промысловых единицах: Q/A = −0,008644·(k/μ)(ΔP/Δx)</div>
+                        <div class="vars">Q — м³/сут, k — мД, P — атм, μ — спз, x — м</div>
+                    </div>
+                    
+                    <p>Расход ∝ площади и перепаду, ∝ 1/вязкость. Константа пропорциональности = проницаемость. Знак «−» — фильтрация против роста давления.</p>
+                    
+                    <p><strong>1 мД = 9,869·10⁻¹⁶ м²</strong></p>
+                    
+                    <div class="highlight-box">
+                        <strong>Допущения закона Дарси:</strong><br>
+                        1) Дебит постоянный<br>
+                        2) Ламинарное течение<br>
+                        3) Среда гомогенна<br>
+                        4) Одна фаза занимает 100% пор<br>
+                        5) Нет химического взаимодействия порода–флюид
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q4_1.PNG" alt="Опыт Дарси">
+                        <div class="image-caption">Опыт Дарси (резервуар Дарси, цилиндрический образец, P1>P2, Q, A, Δx)</div>
+                        <div class="image-filename">img_q4_1.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 5,
+                title: "Формула Дюпюи",
+                answer: `
+                    <p>Это закон Дарси для <strong>радиального установившегося потока</strong>. Из Q/(2πrh) = −(k/μ)(dP/dr) интегрированием от r_с до R_к:</p>
+                    
+                    <div class="formula-block">
+                        <div class="formula">Q = 2πkh(P_к − P_с) / (μ·ln(R_к/r_с))</div>
+                        <div class="formula">В промысловых единицах с B:</div>
+                        <div class="formula">Q = 0,008644·2πkh(P_к − P_с) / (μB·ln(R_к/r_с))</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q5_1.PNG" alt="Схема радиального притока">
+                        <div class="image-caption">Схема радиального притока (P_пл, P_к, P_с, r_с, R_к, толщина h)</div>
+                        <div class="image-filename">img_q5_1.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 6,
+                title: "Уравнения пьезопроводности",
+                answer: `
+                    <p>Выводится из: закон Дарси + закон сохранения массы −(1/r)∂(rρu_r)/∂r = −φ·∂ρ/∂t + уравнение состояния c_o=(1/ρ)(∂ρ/∂p).</p>
+                    
+                    <div class="formula-block">
+                        <div class="formula">∂²p/∂r² + (1/r)∂p/∂r = (φμc_t/k)·∂p/∂t</div>
+                        <div class="vars">Радиальные координаты</div>
+                    </div>
+                    
+                    <p>Описывает <strong>неустановившееся однофазное одномерное течение</strong>; связывает забойное давление, время и расстояние.</p>
+                    
+                    <div class="highlight-box">
+                        <strong>Допущения:</strong><br>
+                        • Однородный изотропный коллектор<br>
+                        • Без силы тяжести<br>
+                        • Однофазный малосжимаемый флюид<br>
+                        • Свойства не зависят от давления<br>
+                        • Справедлив закон Дарси
+                    </div>
+                    
+                    <p><strong>Решение линейного стока</strong> (бесконечный пласт, скважина радиусом r_w работает с постоянным дебитом):</p>
+                    <div class="formula-block">
+                        <div class="formula">P(r,t) = P_i − 9,205·(qBμ/kh)·[ln(0,00036kt/(φμc_t·r²)) + 0,80907 + 2S]</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q6_1.PNG" alt="Модель линейного пласта">
+                        <div class="image-caption">Модель линейного пласта — серия схем моментов t0→t3 с распространением воронки депрессии</div>
+                        <div class="image-filename">img_q6_1.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 7,
+                title: "Структуры потока. Режимы течения",
+                answer: `
+                    <p><strong>Структуры потока:</strong></p>
+                    <ul class="answer-list">
+                        <li><strong>Линейная</strong> — линии тока параллельны (скважины с трещиной ГРП)</li>
+                        <li><strong>Радиальная</strong> — главная для интерпретации ГДИС; линии тока радиально к стволу/цилиндру</li>
+                        <li><strong>Сферическая/полусферическая</strong> — линии тока сходятся в точке (несовершенные скважины: частичное вскрытие пласта или неполное разбуривание мощности)</li>
+                    </ul>
+                    
+                    <p><strong>Режимы течения:</strong></p>
+                    <ul class="answer-list">
+                        <li><strong>Установившийся:</strong> ∂P/∂t = 0; P_e = const</li>
+                        <li><strong>Псевдоустановившийся:</strong> ∂P/∂t = const; при r=r_e: ∂P/∂r = 0</li>
+                        <li><strong>Неустановившийся:</strong> P = f(r,t); ∂P/∂t = f(r,t)</li>
+                        <li><strong>Поздний неустановившийся:</strong> только после достижения поля давления до непроницаемых границ</li>
+                    </ul>
+                    
+                    <div class="info-box">
+                        <strong>Важно:</strong> ГДИС на установившемся режиме → продуктивность скважины; на неустановившемся → проницаемость, скин, ВСС и т.д.
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q7_1.PNG" alt="Режимы течения">
+                        <div class="image-caption">Графики «давление–время» для пласта с границей постоянного давления и с замкнутой границей (зоны: неустановившийся / псевдостановившийся / установившийся)</div>
+                        <div class="image-filename">img_q7_1.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 8,
+                title: "Применение принципа суперпозиции для решения задач упругого режима фильтрации",
+                answer: `
+                    <p>На практике сложно удерживать дебит постоянным, поэтому для учёта всех изменений дебита при анализе данных ГДИС используют <strong>принцип суперпозиции</strong>.</p>
+                    
+                    <p>Восстановление давления после закрытия скважины в момент времени t_N определяется суммой эффектов от всех предыдущих изменений дебита.</p>
+                    
+                    <p>Анализ данных ГДИС с учётом всей истории разработки выполняется аналогично анализу данных КВД, за исключением того, что <strong>вместо времени Хорнера (t_p+Δt)/Δt используется временная функция суперпозиции</strong>.</p>
+                    
+                    <div class="formula-block">
+                        <div class="formula">t_p(эфф) = 24·Q / q_стаб</div>
+                        <div class="vars">Q — накопленная добыча скважины за весь период работы, м³; q_стаб — стабильный дебит, м³/сут</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q8_1.PNG" alt="Учёт переменного дебита">
+                        <div class="image-caption">Схема учёта переменного дебита (график q–t с разными режимами q1, q2, q3… и отметками tp(факт), tp(эфф), q_стаб)</div>
+                        <div class="image-filename">img_q8_1.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 9,
+                title: "Гидродинамическое несовершенство скважины",
+                answer: `
+                    <p>Гидродинамическое несовершенство скважины (неполное вскрытие, загрязнение ПЗ) создаёт <strong>дополнительное фильтрационное сопротивление</strong>. Математически оно описывается <strong>скин-фактором (S)</strong>.</p>
+                    
+                    <div class="formula-block">
+                        <div class="formula">P(r,t) = P_i − 9,205·(qBμ/kh)·[ln(0,00036kt/(φμc_t·r²)) + 0,80907 + 2S]</div>
+                    </div>
+                    
+                    <div class="highlight-box">
+                        <strong>Интерпретация S:</strong><br>
+                        • S &gt; 0 — скважина загрязнена/несовершенна<br>
+                        • S = 0 — совершенная скважина<br>
+                        • S &lt; 0 — скважина стимулирована (ГРП)
+                    </div>
+                `
+            },
+            {
+                id: 10,
+                title: "Скин-эффект",
+                answer: `
+                    <p><strong>Скин-фактор (S)</strong> — безразмерный параметр, характеризующий дополнительное фильтрационное сопротивление в призабойной зоне скважины.</p>
+                    
+                    <p>Возникает из-за:</p>
+                    <ul class="answer-list">
+                        <li>Загрязнения ПЗ при бурении и заканчивании</li>
+                        <li>Неполного вскрытия пласта</li>
+                        <li>Неполного проникновения в пласт</li>
+                        <li>Искривления ствола</li>
+                        <li>Стимуляции (ГРП, кислотная обработка) — отрицательный S</li>
+                    </ul>
+                    
+                    <p>Скин-фактор влияет на дебит скважины и забойное давление. Определяется по данным КВД/КПД.</p>
+                    
+                    <div class="formula-block">
+                        <div class="formula">S = 0,5·[(P_i − P_{t=1})/m − ln(k/(φμc_t·r_w²)) + 7,12]</div>
+                        <div class="vars">m — наклон прямолинейного участка на полулогарифмическом графике</div>
+                    </div>
+                `
+            },
+            {
+                id: 11,
+                title: "Эффект влияния объёма ствола скважины (ВСС)",
+                answer: `
+                    <p>Постоянство дебита на устье ≠ постоянство дебита на забое из-за процессов в стволе — это <strong>ВСС</strong>. Период, когда дебит на забое меняется, = период ВСС.</p>
+                    
+                    <div class="formula-block">
+                        <div class="formula">C_s = −ΔV/ΔP, м³/атм</div>
+                        <div class="vars">C_s — коэффициент ВСС; изменение объёма флюида в стволе на единицу изменения забойного давления</div>
+                    </div>
+                    
+                    <p><strong>Две причины ВСС:</strong> расширение/сжатие флюида; меняющийся уровень флюида.</p>
+                    
+                    <p><strong>Для фонтанных скважин</strong> (метод КПД, пуск с q, дебит на забое растёт постепенно за счёт сжимаемости столба):</p>
+                    <div class="formula-block">
+                        <div class="formula">ΔV = −c·V_w·ΔP → C_s = c·V_w</div>
+                        <div class="vars">Порядок величин: 0,01–0,1 м³/атм</div>
+                    </div>
+                    
+                    <p><strong>В период ВСС:</strong></p>
+                    <div class="formula-block">
+                        <div class="formula">ΔP = (qB/24C_s)·t → прямая линия с наклоном n = qB/24C_s</div>
+                        <div class="formula">C_s = qB/(24n)</div>
+                    </div>
+                    
+                    <div class="highlight-box">
+                        <strong>Правила конца периода ВСС:</strong><br>
+                        • <strong>Рамея:</strong> t = (26531+1547S)·C_s/(kh/μ)<br>
+                        • <strong>Чена–Бригхама:</strong> t = 22109·C_s·exp(0,14S)/(kh/μ)<br>
+                        • <strong>Эмпирическое:</strong> отклонение на 1,5 log-цикла от конца единичного наклона на лог-лог графике
+                    </div>
+                    
+                    <p>Эффект ВСС может быть непостоянным: выделение/растворение газа в стволе, разделение фаз, смена механизма.</p>
+                    
+                    <div class="image-block">
+                        <img src="img_q11_1.PNG" alt="ВСС на графиках">
+                        <div class="image-caption">Графики «дебит на устье vs дебит на забое» и «P vs t» с выделением t(ВСС) для падения и восстановления давления</div>
+                        <div class="image-filename">img_q11_1.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q11_2.PNG" alt="Диагностические графики ВСС">
+                        <div class="image-caption">Лог-лог диагностические графики КВД (единичный наклон, конец ВСС +1,5 цикла), КПД с выделением газа (увеличивающееся ВСС) и КВД с растворением газа (уменьшающееся ВСС)</div>
+                        <div class="image-filename">img_q11_2.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 12,
+                title: "Исследование скважин при установившихся режимах фильтрации. Критерии установившегося режима фильтрации",
+                answer: `
+                    <p><strong>Установившийся режим</strong> — режим, при котором в течение длительного времени изменение дебита и забойного давления в скважине пренебрежимо мало.</p>
+                    
+                    <p>Основная задача — выявление взаимосвязи между дебитом и забойным давлением (индикаторные линии).</p>
+                    
+                    <p><strong>Три схемы исследования:</strong></p>
+                    <ul class="answer-list">
+                        <li><strong>«Прямой ход»</strong> — скважина работает без остановок между режимами в сторону увеличения дебита</li>
+                        <li><strong>«Обратный ход»</strong> — скважина работает без остановок между режимами в сторону уменьшения дебита</li>
+                        <li><strong>Изохронный метод</strong> — скважина работает с остановками между режимами. Время остановки равно времени работы на предыдущем режиме</li>
+                    </ul>
+                    
+                    <div class="image-block">
+                        <img src="img_q12_1.PNG" alt="Прямой ход">
+                        <div class="image-caption">Схема «Прямой ход» (графики Q=const по режимам Q1→Q2→Q3, кривая ΔP-Q)</div>
+                        <div class="image-filename">img_q12_1.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q12_2.PNG" alt="Обратный ход">
+                        <div class="image-caption">Схема «Обратный ход» (Q1→Q2→Q3 в обратном порядке)</div>
+                        <div class="image-filename">img_q12_2.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q12_3.PNG" alt="Изохронный метод">
+                        <div class="image-caption">Схема «Изохронный метод» (чередование работы T=T1, T=T2, T=T3 и остановок)</div>
+                        <div class="image-filename">img_q12_3.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 13,
+                title: "Построение индикаторных диаграмм при установившихся отборах. Виды индикаторных диаграмм",
+                answer: `
+                    <p><strong>Виды индикаторных линий:</strong></p>
+                    <ul class="answer-list">
+                        <li><strong>1 — Линейная:</strong> фильтрация подчиняется линейному закону Дарси</li>
+                        <li><strong>2 — Параболическая (выпуклая вверх):</strong> нарушение линейного закона Дарси вследствие инерционных сил и/или деформации коллектора</li>
+                        <li><strong>3 — Составной закон:</strong> до критического дебита Q* выполняется линейный закон Дарси, при дальнейшем увеличении дебита — нарушается</li>
+                        <li><strong>4 — С изломом при Pзаб = Pнас:</strong> характерна для скважин, работающих с Pзаб &lt; Pнас. До Pнас — линейный закон Дарси, при дальнейшем снижении забойного давления — нарушается (выделение газа)</li>
+                        <li><strong>5 — С изломом (вогнутая):</strong> характерна для слоисто-неоднородных коллекторов (переслаивание высоко- и низкопроницаемых пропластков). При запуске сначала работают только высокопроницаемые пропластки, с увеличением депрессии подключаются низкопроницаемые</li>
+                    </ul>
+                    
+                    <div class="image-block">
+                        <img src="img_q13_1.PNG" alt="Виды индикаторных линий">
+                        <div class="image-caption">График индикаторных линий с подписями кривых 1, 2, 3, 4, 5, 6, осью ΔP-Q, отметкой Pзаб = Pнас и Q*</div>
+                        <div class="image-filename">img_q13_1.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 14,
+                title: "Определение фильтрационных параметров пласта при установившихся отборах",
+                answer: `
+                    <p><strong>Обработка в координатах «дебит – забойное давление»:</strong></p>
+                    <div class="formula-block">
+                        <div class="formula">Q = K·(P_пл − P_заб_i)</div>
+                        <div class="vars">K — коэффициент продуктивности; P_пл — отрезок на оси давлений; K = ctg α = (P_пл − P_заб)/Q</div>
+                    </div>
+                    
+                    <p><strong>Формулы МНК:</strong></p>
+                    <div class="formula-block">
+                        <div class="formula">K = [n·Σ(Q_i·P_заб,i) − ΣQ_i·ΣP_заб,i] / [(ΣQ_i)² − n·ΣQ_i²]</div>
+                        <div class="formula">P_пл = [ΣQ_i·Σ(Q_i·P_заб,i) + ΣP_заб,i·ΣQ_i²] / [n·ΣQ_i² − (ΣQ_i)²]</div>
+                    </div>
+                    
+                    <p><strong>Обработка в координатах «дебит – депрессия»:</strong></p>
+                    <div class="formula-block">
+                        <div class="formula">ΔP_i = K·Q_i</div>
+                        <div class="formula">K = Σ(ΔP_i·Q_i) / Σ(ΔP_i)²</div>
+                    </div>
+                    
+                    <p><strong>Анализ причин нарушения линейного закона</strong> (перестроить в координатах ΔP/Q от Q):</p>
+                    <ul class="answer-list">
+                        <li>Прямая (α=0) — нарушение вследствие инерционных сил (квадратичный закон)</li>
+                        <li>Начальный прямолинейный участок + искривление вверх (α&gt;0) — инерционные силы + смыкание трещин</li>
+                        <li>Начальный прямолинейный участок + искривление вниз (α&lt;0) — инерционные силы + раскрытие трещин</li>
+                    </ul>
+                    
+                    <p><strong>Квадратичный закон фильтрации:</strong></p>
+                    <div class="formula-block">
+                        <div class="formula">ΔP_i = A·Q_i + B·Q_i²</div>
+                        <div class="formula">ΔP_i/Q_i = A + B·Q_i</div>
+                        <div class="vars">A — фильтрация по закону Дарси; B — интегральный эффект инерционных сил; K = 1/(A + B·Q)</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q14_1.PNG" alt="График Q–Pзаб">
+                        <div class="image-caption">График Q–Pзаб с углом α, Pпл, Q1, Pзаб1</div>
+                        <div class="image-filename">img_q14_1.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q14_2.PNG" alt="График ΔP/Q от Q">
+                        <div class="image-caption">График ΔP/Q от Q с тремя кривыми (α&lt;0, α&gt;0, α=0) и подписями 1, 2, 3</div>
+                        <div class="image-filename">img_q14_2.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 15,
+                title: "Метод Хорнера",
+                answer: `
+                    <p>Метод Хорнера для КВД. Изменение давления в период остановки:</p>
+                    <div class="formula-block">
+                        <div class="formula">ΔP_BU = ΔP_DD(t_p+Δt) + ΔP_DD(Δt)</div>
+                    </div>
+                    
+                    <p>Используя лог-аппроксимацию уравнения линейного стока:</p>
+                    <div class="formula-block">
+                        <div class="formula">P_ws = P_i − (1/0,008644)·(qBμ/4πkh)·ln[(t_p+Δt)/Δt]</div>
+                        <div class="vars">(t_p+Δt)/Δt — время Хорнера</div>
+                    </div>
+                    
+                    <p>График P_ws от ln((t_p+Δt)/Δt) — прямая линия с наклоном m:</p>
+                    <div class="formula-block">
+                        <div class="formula">m = (1/0,008644)·(qBμ/4πkh)</div>
+                        <div class="formula">S = 0,5·[(P_ws(Δt=1) − P_wf(t_p))/m + ln((t_p+1)/t_p) − ln(k/(φμc_t·r_w²)) + 7,12]</div>
+                        <div class="formula">P_i = P* (экстраполяция на бесконечное время Хорнера, т.е. при (t_p+Δt)/Δt → 1)</div>
+                    </div>
+                    
+                    <p><strong>Алгоритм анализа КВД методом Хорнера:</strong></p>
+                    <ol class="answer-list">
+                        <li>Анализ диагностического графика</li>
+                        <li>Определение интервала времени, соответствующего радиальному режиму течения*</li>
+                        <li>Определение коэффициента m</li>
+                        <li>Определение P_{t=1}</li>
+                        <li>Определение параметров пласта k, S</li>
+                    </ol>
+                    
+                    <p>*Диагностический график КВД строится с использованием <strong>эквивалентного времени Агарвала</strong>:</p>
+                    <div class="formula-block">
+                        <div class="formula">Δt_e = (t_p·Δt)/(t_p+Δt)</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q15_1.PNG" alt="График Хорнера">
+                        <div class="image-caption">График Хорнера (P_ws от ln((t_p+Δt)/Δt)) с отметкой P_i=P*, наклоном m, P_ws(Δt=1), P_wf(t_p)</div>
+                        <div class="image-filename">img_q15_1.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 16,
+                title: "MDH метод",
+                answer: `
+                    <p><strong>Ограничения метода:</strong> t_p &gt;&gt; Δt; невозможно определить P*.</p>
+                    
+                    <p>При t_p &gt;&gt; Δt: ln((t_p+Δt)/Δt) ≈ ln(t_p/Δt) = ln(t_p) − ln(Δt)</p>
+                    
+                    <div class="formula-block">
+                        <div class="formula">ΔP_MDH = P_i − P_ws = −(1/0,008644)·(qBμ/4πkh)·(lnΔt − lnt_p)</div>
+                        <div class="formula">ΔP = −m·lnΔt</div>
+                        <div class="formula">kh = −(1/0,008644)·(qBμ/4πm)</div>
+                        <div class="formula">S = 0,5·[(P_ws(Δt=1) − P_wf(t_p))/m − ln(k/(φμc_t·r_w²)) + 7,12]</div>
+                    </div>
+                    
+                    <p>Строится график зависимости ΔP(MDH) от lnΔt, по наклону прямолинейного участка определяются параметры пласта.</p>
+                    
+                    <div class="image-block">
+                        <img src="img_q16_1.PNG" alt="Схема MDH метода">
+                        <div class="image-caption">Схема MDH метода с отметками t_p, Δt, P_i, P_wf, ΔP_DD, P_ws, P_wf(t_p), ΔP_MDH, ΔP</div>
+                        <div class="image-filename">img_q16_1.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 17,
+                title: "Исследования скважин при неустановившихся режимах фильтрации. Технология исследования скважин",
+                answer: `
+                    <p><strong>История методов:</strong></p>
+                    <ul class="answer-list">
+                        <li><strong>1950-е:</strong> полулогарифмический график, метод касательных, график Хорнера</li>
+                        <li><strong>1970-е:</strong> подбор типовой кривой в двойном логарифмическом масштабе (низкие диагностические возможности)</li>
+                        <li><strong>1983 г.:</strong> производная Бурде — логарифмическая производная давления = скорость изменения давления по отношению к логарифму времени = тангенс угла наклона касательной к кривой P(t) на полулогарифмическом графике</li>
+                    </ul>
+                    
+                    <p><strong>Диагностический график:</strong> билогарифмический график кривой давления и производной давления. Все режимы можно «опознать» на одном графике. Диагностика моделей осуществляется посредством распознавания образов.</p>
+                    
+                    <p><strong>Вычисление производной</strong> — 2 способа численного дифференцирования «конечной разностью»:</p>
+                    <ul class="answer-list">
+                        <li>Левая конечная разность</li>
+                        <li>Правая конечная разность</li>
+                        <li><strong>Центральная конечная разность</strong> — порядок точности выше</li>
+                    </ul>
+                    
+                    <div class="highlight-box">
+                        <strong>Замечание:</strong> процесс дифференцирования усиливает шум, необходимо сглаживать данные.
+                    </div>
+                    
+                    <p><strong>Виды исследований — добывающая скважина:</strong></p>
+                    <ul class="answer-list">
+                        <li><strong>КПД (кривая падения давления):</strong> постоянный дебит q=const после пуска; к моменту запуска давление по всему пласту постоянно и равно P_i. Недостатки: сложно поддерживать постоянный дебит; нахождение пластового давления в статическом состоянии</li>
+                        <li><strong>КВД (кривая восстановления давления):</strong> постоянный дебит q=const перед закрытием; длительность работы t_p перед остановкой должна быть достаточной для выхода на радиальный режим притока. Недостатки: сложно поддерживать постоянный дебит перед закрытием; потеря добычи из-за простоя скважины</li>
+                    </ul>
+                    
+                    <p><strong>Виды исследований — нагнетательная скважина:</strong></p>
+                    <ul class="answer-list">
+                        <li><strong>Исследование приёмистости:</strong> постоянная приемистость q=const после пуска. Недостатки: анализ усложняется вследствие возможного образования трещин в ПЗ при превышении давления разрыва ГП</li>
+                        <li><strong>Исследование спада давления:</strong> постоянная приемистость q=const перед закрытием. Недостатки: анализ усложняется вследствие возможного образования трещин в ПЗ. Основное преимущество перед ГДИС в добывающих скважинах — скорость закачки жидкости легче контролировать, чем дебиты</li>
+                    </ul>
+                    
+                    <div class="image-block">
+                        <img src="img_q17_1.PNG" alt="Типовая кривая производной Бурде">
+                        <div class="image-caption">Типовая кривая производной Бурде</div>
+                        <div class="image-filename">img_q17_1.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q17_2.PNG" alt="Диагностический график">
+                        <div class="image-caption">Диагностический график (Log-Log plot: p-p@dt=0 and derivative vs dt) с отметками ВСС, переходный процесс от ВСС к пластовому отклику, влияние разлома</div>
+                        <div class="image-filename">img_q17_2.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q17_3.PNG" alt="КПД и КВД">
+                        <div class="image-caption">Схемы КПД и КВД для добывающей скважины (графики дебит–время и давление–время)</div>
+                        <div class="image-filename">img_q17_3.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q17_4.PNG" alt="Приёмистость и спад давления">
+                        <div class="image-caption">Схемы исследования приёмистости и спада давления для нагнетательной скважины</div>
+                        <div class="image-filename">img_q17_4.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 18,
+                title: "Исследование скважин при неустановившихся режимах фильтрации. Исследование скважин методом падения давления",
+                answer: `
+                    <p>Традиционные методы анализа ГДИ – КПД.</p>
+                    
+                    <div class="formula-block">
+                        <div class="formula">P_wf(t) = P_i − (1/0,008644)·(qBμ/4πkh)·[ln(0,00036kt/(φμc_t·r_w²)) + 0,81 + 2S]</div>
+                    </div>
+                    
+                    <p>Выделяя константы:</p>
+                    <div class="formula-block">
+                        <div class="formula">P_wf(t) = −m·ln t + P_{t=1}</div>
+                        <div class="formula">m = (1/0,008644)·(qBμ/4πkh)</div>
+                        <div class="formula">P_{t=1} = P_i − m·[ln(k/(φμc_t·r_w²)) − 7,12 + 2S]</div>
+                    </div>
+                    
+                    <p>Из угла наклона m определяется kh, из отрезка P_{t=1} рассчитывается S:</p>
+                    <div class="formula-block">
+                        <div class="formula">S = 0,5·[(P_i − P_{t=1})/m − ln(k/(φμc_t·r_w²)) + 7,12]</div>
+                    </div>
+                    
+                    <p><strong>Алгоритм анализа КПД:</strong></p>
+                    <ol class="answer-list">
+                        <li>Анализ диагностического графика</li>
+                        <li>Определение интервала времени, соответствующего радиальному режиму течения</li>
+                        <li>Определение коэффициента m</li>
+                        <li>Определение P_{t=1}</li>
+                        <li>Определение параметров пласта k, S</li>
+                    </ol>
+                    
+                    <div class="image-block">
+                        <img src="img_q18_1.PNG" alt="Полулогарифмический график КПД">
+                        <div class="image-caption">Полулогарифмический график КПД (P_wf от lnt) с определением наклона m и P_{t=1}</div>
+                        <div class="image-filename">img_q18_1.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q18_2.PNG" alt="Схема анализа КПД">
+                        <div class="image-caption">Схема анализа КПД с отклонением от прямолинейного участка (начальный и конечный участки)</div>
+                        <div class="image-filename">img_q18_2.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 19,
+                title: "Исследование скважин в сложных коллекторах (модель двойной пористости)",
+                answer: `
+                    <p>Трещиноватые коллекторы: две поровые системы (трещины и матрицы) с разными ФЕС.</p>
+                    
+                    <p><strong>Алгоритм предварительной оценки:</strong></p>
+                    <ol class="answer-list">
+                        <li>Определяется проницаемость системы и наклон прямой на полулогарифмическом графике</li>
+                        <li>Проводится параллельная прямая для переходного режима, находится разница давлений ΔP. Рассчитывается коэффициент доли трещинно-кавернозной ёмкости и скин-фактор</li>
+                        <li>Определяется минимальное значение безразмерного времени (середина переходного периода), рассчитывается коэффициент удельной проводимости</li>
+                    </ol>
+                    
+                    <div class="info-box">
+                        Данный метод является упрощённым и имеет низкую точность, служит для предварительных расчётов. Наиболее точные расчёты выполняются с помощью типовых кривых или программного обеспечения.
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q19_1.PNG" alt="Типовая кривая двойной пористости">
+                        <div class="image-caption">Типовая кривая двойной пористости (диагностический график с характерным «провалом» производной в переходном режиме между двумя плато)</div>
+                        <div class="image-filename">img_q19_1.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 20,
+                title: "Исследование скважин в сложных коллекторах (двойной проницаемости, многопластовые системы)",
+                answer: `
+                    <p><strong>Двойная проницаемость:</strong> наиболее проницаемый пласт (k₁, h₁), менее проницаемый (k₂, h₂). 3 доп. параметра: доля ёмкости первого пласта, удельный коэффициент проводимости между пластами, отношение kh первого пласта к общему kh.</p>
+                    
+                    <p><strong>Многопластовые системы (без перетоков):</strong> поведение производной соответствует однородному пласту со <strong>средней проницаемостью, взвешенной по толщине</strong>. Верно только для пластов с равным потенциалом пластового давления.</p>
+                    
+                    <div class="highlight-box">
+                        <strong>Важно:</strong> в результате интерпретации таких данных получаем оценку проницаемости средневзвешенную по толщине, что может значительно отличаться от значений проницаемости любого из составляющих пластов.
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q20_1.PNG" alt="Диагностические графики двойной проницаемости">
+                        <div class="image-caption">Диагностические графики двойной проницаемости (скважина вскрывает оба пласта и только первый пропласток)</div>
+                        <div class="image-filename">img_q20_1.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q20_2.PNG" alt="Модель производной для трёхпластового объекта">
+                        <div class="image-caption">Модель производной для трёхпластового объекта и карты распределения давления в разные моменты времени</div>
+                        <div class="image-filename">img_q20_2.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 21,
+                title: "Исследование скважин с трещиной ГРП",
+                answer: `
+                    <p>ГДИС позволяет оценить эффективность ГРП. S-фактор отрицательный.</p>
+                    
+                    <p><strong>Безразмерная проводимость трещины:</strong></p>
+                    <div class="formula-block">
+                        <div class="formula">F_cd = (k_f·w_f)/(k·x_f)</div>
+                        <div class="vars">Оптимальное значение F_cd = 1 (по Экономидесу 1,6). При F_cd &gt; 100 трещина ведёт себя как бесконечной проводимости</div>
+                    </div>
+                    
+                    <p><strong>Формулы анализа:</strong></p>
+                    <div class="formula-block">
+                        <div class="formula">Проницаемость и скин (радиальный режим): k = (1/0,008644)·(qBμ)/(4πm_ln·h)</div>
+                        <div class="formula">S = 0,5·[(P_i − P_{t=1})/m − ln(k/(φμc_t·r_w²)) + 7,12]</div>
+                        <div class="formula">Полудлина трещины x_f (линейный режим, график P от √t): x_f = 0,619·(qB/(m_l·h))·√(μ/(kφc_t))</div>
+                        <div class="formula">Проводимость F_cd (билинейный режим, график P от ∜t): F_cd = 38,626·(qBμ)/(2m_lb·kh)·√(k/(x_f²·μ·φ·c_t))</div>
+                    </div>
+                    
+                    <p><strong>Алгоритм:</strong> 1) Диагностика режимов → 2) Полулогарифмический график (k, S) → 3) График от √t (x_f) → 4) График от ∜t (F_cd).</p>
+                    
+                    <div class="image-block">
+                        <img src="img_q21_1.PNG" alt="Палетка Cinco-Ley">
+                        <div class="image-caption">Палетка Cinco-Ley (f от F_cd)</div>
+                        <div class="image-filename">img_q21_1.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q21_2.PNG" alt="Диагностический график для ВС с ГРП">
+                        <div class="image-caption">Диагностический график (log-log) для ВС с ГРП (4 режима: ВСС, билинейный наклон 1/4, линейный наклон 1/2, радиальное плато)</div>
+                        <div class="image-filename">img_q21_2.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 22,
+                title: "Исследование горизонтальной скважины",
+                answer: `
+                    <p>Характеристики: r_w, L (эффективная длина), h, z_w (расстояние от нижней границы).</p>
+                    
+                    <p><strong>Режимы течения:</strong> ВСС → Раннее радиальное (в верт. плоскости) → Линейное (вдоль ствола) → Позднее псевдорадиальное (в гориз. плоскости).</p>
+                    
+                    <div class="formula-block">
+                        <div class="formula">Горизонтальная проницаемость (поздний радиальный режим, наклон m₂): k = (1/0,008644)·(qBμ)/(4πm₂h)</div>
+                        <div class="formula">Длина ствола L (линейный режим, график от √t): L = 1,239·(qB/(h·m_l))·√(μ/(kφc_t))</div>
+                        <div class="formula">Вертикальная проницаемость (ранний радиальный режим, наклон m₁): k_v·k_h = (1/0,008644)·(qBμ)/(4πm₁L)</div>
+                    </div>
+                    
+                    <p><strong>Алгоритм:</strong> 1) Диагностика → 2) Поздний радиальный режим (k, S_общ) → 3) График от √t (L) → 4) Ранний радиальный режим (k_v, скин загрязнения S).</p>
+                    
+                    <div class="image-block">
+                        <img src="img_q22_1.PNG" alt="Схема ГС в пласте">
+                        <div class="image-caption">Схема ГС в пласте (L, h, z_w, r_e, k_h, k_v)</div>
+                        <div class="image-filename">img_q22_1.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q22_2.PNG" alt="Диагностический график для ГС">
+                        <div class="image-caption">Диагностический график (log-log) для ГС (ВСС, РТ, Линейное, Полурадиальное, ПРТ)</div>
+                        <div class="image-filename">img_q22_2.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 23,
+                title: "Исследование горизонтальной скважины с многостадийным ГРП",
+                answer: `
+                    <p>Режимы: Ранний линейный (билинейный) → Ранний радиальный → Поздний линейный → Поздний радиальный. Уравнения аналогичны ГС и ВС с ГРП.</p>
+                    
+                    <p><strong>Чувствительность режимов:</strong></p>
+                    <ul class="answer-list">
+                        <li><strong>Ранний линейный:</strong> с увеличением длины трещин (x_f) длительность увеличивается. С увеличением количества трещин (N) длительность уменьшается. <strong>Важно:</strong> диагностика не позволяет определить работающее число трещин, доступна только суммарная длина (x_f × N)</li>
+                        <li><strong>Ранний радиальный:</strong> с увеличением x_f и N длительность режима уменьшается</li>
+                    </ul>
+                    
+                    <div class="image-block">
+                        <img src="img_q23_1.PNG" alt="Чувствительность раннего линейного режима к Xf">
+                        <div class="image-caption">Ранний линейный режим. Чувствительность к X_f. С увеличением длины трещин длительность режима увеличивается</div>
+                        <div class="image-filename">img_q23_1.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q23_2.PNG" alt="Чувствительность раннего линейного режима к N">
+                        <div class="image-caption">Ранний линейный режим. Чувствительность к N. С увеличением количества трещин длительность режима уменьшается</div>
+                        <div class="image-filename">img_q23_2.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q23_3.PNG" alt="Ранний радиальный режим">
+                        <div class="image-caption">Ранний радиальный режим. Чувствительность к X_f и N</div>
+                        <div class="image-filename">img_q23_3.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 24,
+                title: "Влияние границ пласта на форму кривой производной давления на диагностическом графике. Модель русла",
+                answer: `
+                    <p><strong>Канал</strong> ограничен двумя непроницаемыми параллельными границами. Режимы: ВСС → переходный (S) → радиальный → полурадиальный (1-я граница) → <strong>линейное течение</strong> (обе границы).</p>
+                    
+                    <p><strong>Диагностика:</strong> на билогарифмическом графике появляется наклон <strong>1/2</strong> (линейный режим).</p>
+                    
+                    <div class="formula-block">
+                        <div class="formula">Ширина канала (по наклону m_l графика P от √t): l = 1,239·(qB/(h·m_l))·√(μ/(kφc_t))</div>
+                        <div class="formula">Эксцентриситет скважины в канале (e = d/l): σ = 0,008644·(2πkh/(qBμ))·(P_i − P_0) − S</div>
+                        <div class="formula">e = (1/π)·arcsin((l/(2πr_w))·exp(−σ)); d = e × l</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q24_1.PNG" alt="Схема канала">
+                        <div class="image-caption">Схема канала (ширина l, расстояние d)</div>
+                        <div class="image-filename">img_q24_1.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q24_2.PNG" alt="График в координатах [квадратный корень из времени, давление]">
+                        <div class="image-caption">График в координатах [квадратный корень из времени, давление] с наклоном m_l и точкой пересечения P_0</div>
+                        <div class="image-filename">img_q24_2.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q24_3.PNG" alt="Диагностический график канала">
+                        <div class="image-caption">Диагностический график (log-log) с выделением наклона 1/2</div>
+                        <div class="image-filename">img_q24_3.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 25,
+                title: "Влияние границ пласта на форму кривой производной давления на диагностическом графике. Замкнутый пласт, линза",
+                answer: `
+                    <p>Когда возмущение давления достигло всех непроницаемых границ, наступает <strong>псевдоустановившийся режим</strong>.</p>
+                    
+                    <p><strong>Диагностика:</strong> на билогарифмическом графике производной — прямая линия с <strong>наклоном 1</strong> (единичный наклон). На полулогарифмическом — линейное падение давления со временем (КПД) или стабилизация (КВД).</p>
+                    
+                    <div class="formula-block">
+                        <div class="formula">Уравнение притока (размерное): P_i − P_wf = 0,042·(qBμ/(φc_t·hA))·t + (1/0,008644)·(qBμ/(4πkh))·(ln(A/r_w²) + ln(2,2458/C_A) + 2S)</div>
+                        <div class="formula">Уравнение прямой: P_wf = −m*·t + P_0, где m* = 0,042·(qBμ/(φc_t·hA))</div>
+                        <div class="formula">Площадь дренирования: A = 0,042·(qBμ/(φc_t·h·m*))</div>
+                        <div class="formula">Фактор формы (Dietz): C_A = 2,2458·exp(−(P_i − P_0)/((1/0,008644)·(qBμ/(4πkh))) + ln(A/r_w²) + 2S)</div>
+                        <div class="formula">Определение начального пластового давления P_i (только для однофазного потока!): P_i = P_av + (1/(hAφ))·(qBt_p/c_t)</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q25_1.PNG" alt="Диагностический график с наклоном 1">
+                        <div class="image-caption">Диагностический график с наклоном 1 в конце</div>
+                        <div class="image-filename">img_q25_1.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q25_2.PNG" alt="History plot">
+                        <div class="image-caption">History plot (P и Q от времени) со стабилизацией КВД и линейным падением КПД</div>
+                        <div class="image-filename">img_q25_2.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q25_3.PNG" alt="График P от t">
+                        <div class="image-caption">График P от t для определения m* и P_0</div>
+                        <div class="image-filename">img_q25_3.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 26,
+                title: "Влияние границ пласта на форму кривой производной давления на диагностическом графике. Границы постоянного давления",
+                answer: `
+                    <p>Возникают из-за влияния нагнетательной скважины или активной законтурной области/газовой шапки. Давление на забое стабилизируется, <strong>производная обращается в 0</strong>.</p>
+                    
+                    <div class="formula-block">
+                        <div class="formula">P_i − P_wf = (1/0,008644)·(qBμ/kh)·(ln(d/r_w) + S)</div>
+                    </div>
+                    
+                    <p><strong>Расстояние до границы</strong> определяется теми же формулами, что и для непроницаемой границы (по t_i или t_r):</p>
+                    <div class="formula-block">
+                        <div class="formula">d = 0,01422·√(kt_i/(φμc_t))</div>
+                        <div class="formula">d = 0,037·√(kt_r/(φμc_t))</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q26_1.PNG" alt="Схема границы постоянного давления">
+                        <div class="image-caption">Схема границы постоянного давления (P_const, +q, −q)</div>
+                        <div class="image-filename">img_q26_1.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q26_2.PNG" alt="Диагностический график границы постоянного давления">
+                        <div class="image-caption">Диагностический график (log-log), где производная уходит вниз к 0</div>
+                        <div class="image-filename">img_q26_2.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 27,
+                title: "Влияние границ пласта на форму кривой производной давления на диагностическом графике. Единичная непроницаемая граница",
+                answer: `
+                    <p>Моделирует непроводящий сброс/взброс, литологическое замещение, несогласное залегание.</p>
+                    
+                    <p><strong>Диагностика:</strong> на полулогарифмическом графике появляется второй прямолинейный участок с <strong>двойным наклоном (2m)</strong> — это полурадиальный поток. На билогарифмическом графике производная стабилизируется на втором плато со значением <strong>2m</strong>.</p>
+                    
+                    <div class="highlight-box">
+                        <strong>Важный нюанс:</strong> если первый радиальный режим скрыт эффектом ВСС, полурадиальный поток (наклон 2m) могут ошибочно принять за радиальный. В этом случае интерпретированное значение kh будет в 2 раза меньше истинного. Всегда привлекайте геологию!
+                    </div>
+                    
+                    <div class="formula-block">
+                        <div class="formula">По пересечению прямых на полулогарифмическом графике (время t_i): d = 0,01422·√(kt_i/(φμc_t))</div>
+                        <div class="formula">По началу отклонения производной от первого плато (время t_r) — более эффективный метод: d = 0,037·√(kt_r/(φμc_t))</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q27_1.PNG" alt="Диагностический график с двумя плато">
+                        <div class="image-caption">Диагностический график (log-log) с двумя плато (РТ и 2m)</div>
+                        <div class="image-filename">img_q27_1.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q27_2.PNG" alt="Полулогарифмический график с двумя прямыми">
+                        <div class="image-caption">Полулогарифмический график с двумя прямыми (наклон m и 2m)</div>
+                        <div class="image-filename">img_q27_2.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 28,
+                title: "Влияние границ пласта на форму кривой производной давления на диагностическом графике. Две пересекающиеся границы под разными углами",
+                answer: `
+                    <p>Характеризуется сложным переходным процессом между радиальным и псевдоустановившимся режимами.</p>
+                    
+                    <div class="image-block">
+                        <img src="img_q28_1.PNG" alt="Две пересекающиеся линейные границы">
+                        <div class="image-caption">Схема «Две пересекающиеся линейные границы»</div>
+                        <div class="image-filename">img_q28_1.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 29,
+                title: "Исследование газовых скважин. Отклонение от закона Дарси",
+                answer: `
+                    <p>Газ — сложная многокомпонентная система. В отличие от нефти, вязкость (μ), сжимаемость (c_g) и объёмный коэффициент (B_g) газа <strong>сильно зависят от давления</strong>, поэтому стандартное уравнение пьезопроводности (рассчитанное на малосжимаемый флюид) для газа напрямую не действует.</p>
+                    
+                    <p>Для линеаризации уравнений используют функции <strong>псевдодавления (ψ)</strong> и <strong>псевдовремени (t_ps)</strong>.</p>
+                    
+                    <div class="formula-block">
+                        <div class="formula">Функция псевдодавления: ψ = 2·∫(от P_0 до P) [P/(μ(P)·Z(P))] dP</div>
+                        <div class="formula">Функция псевдовремени: t_ps = ∫(от 0 до t) [1/(μ(P)·c_t(P))] dt</div>
+                        <div class="formula">Упрощение при P &lt; 136 атм (μZ ≈ const): ψ = (P² − P_0²)/(μ_i·Z_i)</div>
+                        <div class="formula">Упрощение при P &gt; 204 атм (μZ пропорционально P): ψ = (P − P_0)·(2P_i/(μ_i·Z_i))</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q29_1.PNG" alt="Сравнение свойств нефти и газа">
+                        <div class="image-caption">Сравнение свойств нефти и газа (графики вязкости, объёмного коэффициента и z-фактора сухого газа от давления)</div>
+                        <div class="image-filename">img_q29_1.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q29_2.PNG" alt="График зависимости величины μZ от давления">
+                        <div class="image-caption">График зависимости величины μZ от давления (показывающий зоны упрощений)</div>
+                        <div class="image-filename">img_q29_2.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 30,
+                title: "Исследование газовых скважин методом противодавления",
+                answer: `
+                    <p>Применяется при <strong>псевдоустановившемся режиме притока</strong>.</p>
+                    
+                    <div class="formula-block">
+                        <div class="formula">ψ_i − ψ_wf = a·q + b·q²</div>
+                        <div class="vars">ψ — псевдодавление; a и b — коэффициенты фильтрационного сопротивления</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q30_1.PNG" alt="Индикаторная диаграмма метода противодавления">
+                        <div class="image-caption">Индикаторная диаграмма в координатах псевдодавления и дебита для метода противодавления</div>
+                        <div class="image-filename">img_q30_1.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 31,
+                title: "Изохронный метод исследования газовых скважин",
+                answer: `
+                    <p>Применяется при <strong>неустановившемся режиме притока</strong>. Скважина работает сериями одинаковых по длительности периодов с разными дебитами, между которыми давление восстанавливается до начального.</p>
+                    
+                    <div class="formula-block">
+                        <div class="formula">(ψ_i − ψ_wf)/q = a_t + b·q</div>
+                        <div class="vars">Зависимость (ψ_i − ψ_wf)/q от дебита q является прямой линией</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q31_1.PNG" alt="График изохронного метода">
+                        <div class="image-caption">График изохронного метода (зависимость (ψ_i − ψ_wf)/q от q)</div>
+                        <div class="image-filename">img_q31_1.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 32,
+                title: "Модифицированный изохронный метод исследования газовых скважин",
+                answer: `
+                    <p>Методика аналогична обычному изохронному тесту, но <strong>вместо начального пластового псевдодавления (ψ_i) используется псевдодавление ψ_ws</strong>, соответствующее окончанию периода остановки скважины (давление не успевает полностью восстановиться до начального, что экономит время).</p>
+                    
+                    <div class="image-block">
+                        <img src="img_q32_1.PNG" alt="График модифицированного изохронного метода">
+                        <div class="image-caption">График модифицированного изохронного метода</div>
+                        <div class="image-filename">img_q32_1.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 33,
+                title: "Исследование скважин и пластов методом гидропрослушивания",
+                answer: `
+                    <p>Принцип: одна скважина <strong>возбуждающая</strong> (работает с постоянным дебитом — закачка или отбор), вторая <strong>наблюдательная</strong> (закрыта, в ней высокоточным автономным датчиком мониторится изменение давления).</p>
+                    
+                    <div class="highlight-box">
+                        <strong>Важно:</strong> определить скин-фактор для наблюдательной скважины невозможно, так как приток направлен к активной скважине.
+                    </div>
+                    
+                    <div class="formula-block">
+                        <div class="formula">Уравнение прямой на полулогарифмическом графике: P_w(t,r) = P_{1час} − m·ln t</div>
+                        <div class="formula">Гидропроводность: kh = (1/0,008644)·(qBμ)/(4πm)</div>
+                        <div class="formula">Пьезопроводность (сжимаемость): φc_t = (k/(μr²))·exp((P_i − P_{1час})/m − 7,12)</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q33_1.PNG" alt="Принципиальная схема ГДП">
+                        <div class="image-caption">Принципиальная схема ГДП (возбуждающая и наблюдательная скважины, график ΔP)</div>
+                        <div class="image-filename">img_q33_1.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q33_2.PNG" alt="Полулогарифмический график изменения давления в наблюдательной скважине">
+                        <div class="image-caption">Полулогарифмический график изменения давления в наблюдательной скважине (P_заб от ln t)</div>
+                        <div class="image-filename">img_q33_2.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 34,
+                title: "Импульсные исследования",
+                answer: `
+                    <p>Тип исследований группы скважин, состоящий из последовательности <strong>очень коротких</strong> периодов работы и остановки активной скважины. Изменение давления в наблюдательной скважине мало (0,01–0,001 атм), требуются сверхчувствительные датчики.</p>
+                    
+                    <p><strong>Преимущества:</strong></p>
+                    <ul class="answer-list">
+                        <li>Можно использовать решения для бесконечной системы</li>
+                        <li>Можно проанализировать каждый импульс и получить несколько оценок параметров</li>
+                    </ul>
+                    
+                    <p><strong>Ограничения:</strong> экономически обосновано только при коротких остановках (возможно в коллекторах с высокой гидропроводностью или при очень близком расположении скважин). Метод Камала и Бригхама требует строго одинаковых периодов работы и остановки.</p>
+                    
+                    <div class="image-block">
+                        <img src="img_q34_1.PNG" alt="Схема импульсного теста">
+                        <div class="image-caption">Схема импульсного теста (чередование отбора/остановки и малый отклик давления)</div>
+                        <div class="image-filename">img_q34_1.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 35,
+                title: "Традиционные методы анализа добычи: метод Арпса, Фетковича. Современные методы анализа добычи (АДД)",
+                answer: `
+                    <p><strong>АДД (Анализ Динамических Данных)</strong> vs Традиционные ГДИС (КВД/КПД). АДД не требует остановки скважины, позволяет непрерывно контролировать P_пл и скин, но требует стационарного манометра, данных по P_пл на старте и трудоёмка из-за шума в данных дебита.</p>
+                    
+                    <p><strong>Метод Арпса:</strong> эмпирические кривые падения добычи. Ограничения: постоянное P_заб, постоянный скин, постоянная зона дренирования. Параметры: q_i (начальный дебит), D_i (коэф. падения), b (тип падения: 0 — экспоненциальный, 1 — гармонический, 0&lt;b&lt;1 — гиперболический).</p>
+                    
+                    <p><strong>Метод Фетковича:</strong> палеточная кривая, объединяющая теоретический отклик скважины в замкнутом коллекторе (неустановившийся режим) и стандартные кривые падения Арпса (псевдоустановившийся режим). Позволяет найти k, S, R_e.</p>
+                    
+                    <p><strong>График Бласингейма и Диагностический график АДД:</strong> используют функции приведённого дебита/давления и их интегралы/производные для диагностики режимов течения без остановки скважины.</p>
+                    
+                    <div class="image-block">
+                        <img src="img_q35_1.PNG" alt="График метода Арпса">
+                        <div class="image-caption">График метода Арпса (log(q) от t)</div>
+                        <div class="image-filename">img_q35_1.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q35_2.PNG" alt="Палетка Фетковича">
+                        <div class="image-caption">Палетка Фетковича (q_D, Q_D)</div>
+                        <div class="image-filename">img_q35_2.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q35_3.PNG" alt="Примеры анализа АДД">
+                        <div class="image-caption">Примеры анализа АДД (History plot, диагностический график АДД с выделением режимов: билинейный, линейный, псевдорадиальный)</div>
+                        <div class="image-filename">img_q35_3.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 36,
+                title: "Особенности исследования скважин при фонтанном режиме эксплуатации",
+                answer: `
+                    <p>При фонтанном режиме скважина работает за счёт пластовой энергии. Основная особенность при ГДИС (методом КПД) — <strong>сильное влияние ствола скважины (ВСС)</strong>. В момент пуска дебит на устье мгновенно становится постоянным, но дебит на забое растёт постепенно, так как первоначальная добыча поддерживается за счёт <strong>сжимаемости столба флюида</strong> в стволе, сжатого до пластового давления.</p>
+                    
+                    <div class="formula-block">
+                        <div class="formula">C_s = c·V_w</div>
+                        <div class="vars">c — сжимаемость флюида, V_w — объём ствола. Порядок величин: 0,01–0,1 м³/атм</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q36_1.PNG" alt="График дебита на устье vs дебит на забое при КПД">
+                        <div class="image-caption">График дебита на устье vs дебит на забое при КПД (показывает лаг из-за ВСС)</div>
+                        <div class="image-filename">img_q36_1.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 37,
+                title: "Косвенные и прямые методы определения забойного давления при исследовании скважин, оборудованных глубинно-насосным оборудованием",
+                answer: `
+                    <p><strong>Прямой метод:</strong> спуск глубинного манометра на кабеле, установка манометра в фильтре или на приёме насоса (для ЭЦН/ШГН).</p>
+                    
+                    <p><strong>Косвенный метод (Эхолот):</strong> замер динамического уровня жидкости в затрубном пространстве.</p>
+                    
+                    <p>Для однородного флюида:</p>
+                    <div class="formula-block">
+                        <div class="formula">P_заб = P_затр + ρgH_сж</div>
+                        <div class="formula">Уровень H_сж = (v·t)/2</div>
+                        <div class="vars">v — скорость звука, t — время отклика</div>
+                    </div>
+                    
+                    <p>Для газонефтяной смеси (сложный случай):</p>
+                    <div class="formula-block">
+                        <div class="formula">P_заб = P_затр + ΔP_1 + ΔP_2 + ΔP_3 + ΔP_тр</div>
+                        <div class="vars">ΔP_1 — вес столба газа; ΔP_2 — вес столба ГНС (от уровня до приёма насоса); ΔP_3 — вес столба нефтеводогазовой смеси; ΔP_тр — потери на трение</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q37_1.PNG" alt="Схема оборудования скважины для исследования глубинным манометром">
+                        <div class="image-caption">Схема оборудования скважины для исследования глубинным манометром на кабеле, компоновки для ШГН и ЭЦН</div>
+                        <div class="image-filename">img_q37_1.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q37_2.PNG" alt="Схема эхолота">
+                        <div class="image-caption">Схема эхолота и замера уровня жидкости</div>
+                        <div class="image-filename">img_q37_2.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q37_3.PNG" alt="Схема столбов давления для косвенного метода">
+                        <div class="image-caption">Схема столбов давления для косвенного метода (P_затр, ΔP_1, ΔP_2, ΔP_3)</div>
+                        <div class="image-filename">img_q37_3.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 38,
+                title: "Основные виды приборов и оборудования, используемого для гидродинамических исследований скважин",
+                answer: `
+                    <p><strong>1. Эхолоты (уровнемеры):</strong></p>
+                    <ul class="answer-list">
+                        <li>Стационарные: СУДОС-автомат 2, ГЕОСТАР-112, МИКОН-811</li>
+                        <li>ПАК МИКОН-101</li>
+                    </ul>
+                    
+                    <p><strong>2. Устьевые манометры:</strong></p>
+                    <ul class="answer-list">
+                        <li>УМТ-01 (КПД, замер буферного давления)</li>
+                        <li>МИКОН-207 (КПД, замер буферного давления)</li>
+                    </ul>
+                    
+                    <p><strong>3. Глубинные манометры.</strong> Главные метрологические характеристики — точность, чувствительность, диапазон измерений. Типы чувствительных элементов:</p>
+                    <ul class="answer-list">
+                        <li><strong>Трубка Бурдона (ТБ)</strong> — с многовитковой трубчатой пружиной</li>
+                        <li><strong>Пружинно-поршневые (ПВ)</strong></li>
+                        <li><strong>Диафрагменные (Д)</strong> — с мембраной, при деформации которой изменяется ёмкостное сопротивление датчика</li>
+                        <li><strong>Тензометрические (Т)</strong> — с тензорезисторами, показания которых изменяются под влиянием деформаций при изменении давления</li>
+                        <li><strong>Пьезокварцевые (ПКД)</strong> — с пьезокварцевой пластиной, с меняющейся частотой колебаний в зависимости от давления (самые точные)</li>
+                    </ul>
+                    
+                    <div class="image-block">
+                        <img src="img_q38_1.PNG" alt="Эхолоты">
+                        <div class="image-caption">Фото и схемы эхолотов</div>
+                        <div class="image-filename">img_q38_1.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q38_2.PNG" alt="Устьевые и глубинные манометры">
+                        <div class="image-caption">Фото и схемы устьевых и глубинных манометров</div>
+                        <div class="image-filename">img_q38_2.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 39,
+                title: "Испытатели пластов",
+                answer: `
+                    <p><strong>Эволюция испытателей пластов:</strong></p>
+                    <ul class="answer-list">
+                        <li><strong>FIT (Formation Interval Tester, ИП)</strong> — 1955 г. Первый испытатель пластов. Применялся для отбора пластового флюида и измерения одного значения пластового давления за один спуск</li>
+                        <li><strong>RFT (Repeat Formation Tester, многократный ИП)</strong> — 1974 г. Позволяет отбирать две пробы пластовых флюидов и проводить неограниченное количество измерений пластового давления за один спуск</li>
+                        <li><strong>MDT (Modular Dynamic Tester, динамический ИП)</strong> — 1990 г. Усовершенствованная версия RFT. Более точные замеры давления и более качественный отбор проб</li>
+                        <li><strong>SRFT</strong> — 1994 г., дальнейшее развитие</li>
+                    </ul>
+                    
+                    <p>RFT и MDT проводятся как в необсаженных, так и в обсаженных скважинах.</p>
+                    
+                    <p><strong>Принцип работы RFT:</strong></p>
+                    <ol class="answer-list">
+                        <li>Пакер герметично устанавливается против интересующего интервала пласта с помощью электрогидравлической системы</li>
+                        <li>Устанавливается зонд, отбираются две пробы пластового флюида (по 10 см³ каждая), заполняющие камеры 1 и 2</li>
+                        <li>Фильтр предотвращает проникновение песка в линию</li>
+                        <li>Камера 1 отбирает флюид со скоростью 50 см³/мин, Камера 2 — со скоростью 125 см³/мин</li>
+                        <li>Манометр замеряет динамику изменения пластового давления в точке отбора проб</li>
+                        <li>Замеры давления передаются на поверхность в аналоговом и цифровом виде</li>
+                    </ol>
+                    
+                    <p><strong>Применение RFT:</strong> определение пластового давления, градиента пластового давления, контактов флюидов (ВНК, ГНК, ГВК), оценка проницаемости, оценка насыщенности, отбор проб пластовых флюидов.</p>
+                    
+                    <p><strong>Градиенты давления флюидов:</strong> газ — 0,04 атм/м; нефть — 0,065 атм/м; вода — 0,11 атм/м.</p>
+                    
+                    <p><strong>Эффект избыточного давления:</strong> RFT замеряет давление непосредственно за глиняной коркой на стенке скважины. Фильтрат бурового раствора, проникая в пласт, создаёт зону повышенного давления. Для высокопроницаемых пластов эффект несущественен, для низкопроницаемых — оказывает большое влияние.</p>
+                    
+                    <p><strong>Оценка локальной проницаемости пласта</strong> основана на теории сферического течения малосжимаемой жидкости:</p>
+                    <div class="formula-block">
+                        <div class="formula">ΔP_DD = (C·q·μ)/(2π·r_pe·k_d)</div>
+                        <div class="vars">ΔP_DD — величина депрессии [атм]; C — фактор формы; q — расход через пробоотборник [см³/сек]; μ — вязкость флюида [спз]; k_d — проницаемость при депрессии [мД]; r_pe — эффективный радиус пробоотборника [см]</div>
+                    </div>
+                    
+                    <p>Фактор формы C: C=1,0 — полусферический приток (r_pe=0,5·r_p); C=0,5 — сферический приток; C=0,668 — промежуточный случай.</p>
+                    
+                    <div class="image-block">
+                        <img src="img_q39_1.PNG" alt="Типы многократных испытателей пласта">
+                        <div class="image-caption">Фото типов многократных испытателей пласта (FIT 1957, RFT 1974, MDT 1990, SRFT 1994)</div>
+                        <div class="image-filename">img_q39_1.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q39_2.PNG" alt="Схема многократного ИП">
+                        <div class="image-caption">Схема многократного ИП (пакер, поршень зонда, фильтр, линия, датчик давления, уравнивательный клапан, Камера 1 — низкая скорость, Камера 2 — высокая скорость, пробоотборники, изолирующие клапаны)</div>
+                        <div class="image-filename">img_q39_2.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q39_3.PNG" alt="Замеры давления многократным ИП">
+                        <div class="image-caption">Замеры давления многократным ИП (цифровой и аналоговый датчики, фазы: гидростатическое давление → установка прибора → отбор проб → извлечение прибора → гидростатическое давление)</div>
+                        <div class="image-filename">img_q39_3.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q39_4.PNG" alt="График абсолютная глубина — давление">
+                        <div class="image-caption">График «абсолютная глубина — давление» с выделением контактов флюидов (газ, нефть, вода) на фоне ГПК-НПК и кривой сопротивления</div>
+                        <div class="image-filename">img_q39_4.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q39_5.PNG" alt="Эффект избыточного давления">
+                        <div class="image-caption">Эффект избыточного давления для высокопроницаемых пластов (схема с глиняной коркой, P_mh, P_s, K_mc &lt;&lt; K_f)</div>
+                        <div class="image-filename">img_q39_5.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q39_6.PNG" alt="Схемы различных структур потока">
+                        <div class="image-caption">Схемы различных структур потока (полусферический приток C=1,0, сферический приток C=0,5, C=0,668)</div>
+                        <div class="image-filename">img_q39_6.PNG</div>
+                    </div>
+                `
+            },
+            {
+                id: 40,
+                title: "Постановка основных задач при проектировании гидродинамических исследований",
+                answer: `
+                    <p><strong>Дизайн ГДИС</strong> — это решение «прямой задачи»: заносим исходные данные → выбираем модель → моделируем отклик давления.</p>
+                    
+                    <p><strong>Цель:</strong> спланировать дебиты и остановки так, чтобы достичь целей ГДИС с минимальными затратами и оценить влияние факторов (ВСС, границы) на форму кривой.</p>
+                    
+                    <p><strong>Алгоритм проектирования:</strong> Исходная информация → Цели → Вид исследования → Выбор модели → Прогноз давления (Saphir/Eclipse) → Выбор манометра → Минимизация проблем.</p>
+                    
+                    <p><strong>Оценка ВСС при дизайне:</strong></p>
+                    <div class="formula-block">
+                        <div class="formula">Максимум (газожидкостная смесь): C_max = (ρgS·cos(θ))/101325</div>
+                        <div class="vars">S — площадь сечения трубы/ЗП, м²; ρ — плотность флюида, кг/м³; g — ускорение свободного падения, м/с²; θ — угол отклонения скважины от вертикали</div>
+                        <div class="formula">Минимум (одна фаза): C_min = c_wb·V_wb</div>
+                        <div class="vars">V_wb — объём скважины, м³; c_wb — сжимаемость флюида, атм⁻¹</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q40_1.PNG" alt="Схема прямой и обратной задачи дизайна ГДИС">
+                        <div class="image-caption">Схема прямой и обратной задачи дизайна ГДИС, график прогноза давления</div>
+                        <div class="image-filename">img_q40_1.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q40_2.PNG" alt="Блок-схема алгоритма проектирования ГДИС">
+                        <div class="image-caption">Блок-схема алгоритма проектирования ГДИС</div>
+                        <div class="image-filename">img_q40_2.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q40_3.PNG" alt="График оценки ВСС">
+                        <div class="image-caption">График оценки ВСС (минимум и максимум)</div>
+                        <div class="image-filename">img_q40_3.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q40_4.PNG" alt="Таблица оценки исходных параметров">
+                        <div class="image-caption">Таблица оценки исходных параметров (откуда брать k, h, P_пл, c_t)</div>
+                        <div class="image-filename">img_q40_4.PNG</div>
+                    </div>
+                    
+                    <div class="image-block">
+                        <img src="img_q40_5.PNG" alt="Пример дизайна КВД в программе">
+                        <div class="image-caption">Пример дизайна КВД в программе (Saphir) с учётом скважин окружения</div>
+                        <div class="image-filename">img_q40_5.PNG</div>
+                    </div>
+                `
+            }
+        ];
+
+        // Создание снежинок
+        function createSnowflakes() {
+            const container = document.getElementById('snowflakes');
+            const snowflakeChars = ['❄', '❅', '❆', '✻', '✼', '❋'];
+            
+            for (let i = 0; i < 50; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.className = 'snowflake';
+                snowflake.textContent = snowflakeChars[Math.floor(Math.random() * snowflakeChars.length)];
+                snowflake.style.left = Math.random() * 100 + '%';
+                snowflake.style.fontSize = (Math.random() * 1.5 + 0.5) + 'em';
+                snowflake.style.opacity = Math.random() * 0.7 + 0.3;
+                snowflake.style.animationDuration = (Math.random() * 10 + 5) + 's';
+                snowflake.style.animationDelay = Math.random() * 10 + 's';
+                container.appendChild(snowflake);
+            }
+        }
+
+        // Создание навигации
+        function createNavigation() {
+            const navList = document.getElementById('navList');
+            questions.forEach(q => {
+                const li = document.createElement('li');
+                li.className = 'nav-item';
+                const link = document.createElement('a');
+                link.className = 'nav-link';
+                link.innerHTML = `<span class="q-num">${q.id}</span>${q.title}`;
+                link.onclick = () => showQuestion(q.id);
+                link.id = `nav-${q.id}`;
+                li.appendChild(link);
+                navList.appendChild(li);
+            });
+        }
+
+        // Показ вопроса
+        function showQuestion(id) {
+            const q = questions.find(x => x.id === id);
+            if (!q) return;
+            
+            const main = document.getElementById('mainContent');
+            main.innerHTML = `
+                <div class="question-card">
+                    <div class="question-header">
+                        <div class="question-number">${q.id}</div>
+                        <div class="question-title">${q.title}</div>
+                    </div>
+                    <button class="answer-toggle" onclick="toggleAnswer(this)">
+                        👁️ Показать ответ
+                    </button>
+                    <div class="answer-content">
+                        ${q.answer}
+                    </div>
+                </div>
+            `;
+            
+            // Обновить активный пункт навигации
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            const navLink = document.getElementById(`nav-${id}`);
+            if (navLink) navLink.classList.add('active');
+            
+            // Прокрутка наверх
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // Закрыть sidebar на мобильных
+            if (window.innerWidth <= 768) {
+                document.getElementById('sidebar').classList.remove('open');
+            }
+        }
+
+        // Переключение ответа
+        function toggleAnswer(btn) {
+            const content = btn.nextElementSibling;
+            if (content.classList.contains('visible')) {
+                content.classList.remove('visible');
+                btn.innerHTML = '👁️ Показать ответ';
+            } else {
+                content.classList.add('visible');
+                btn.innerHTML = '🙈 Скрыть ответ';
+            }
+        }
+
+        // Случайные вопросы
+        function showRandom() {
+            const shuffled = [...questions].sort(() => 0.5 - Math.random());
+            const random5 = shuffled.slice(0, 5);
+            
+            const main = document.getElementById('mainContent');
+            main.innerHTML = '<h2 style="color:white; margin-bottom:30px; text-align:center; font-size:2em;">🎲 5 случайных вопросов</h2>';
+            
+            random5.forEach(q => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.innerHTML = `
+                    <div class="question-header">
+                        <div class="question-number">${q.id}</div>
+                        <div class="question-title">${q.title}</div>
+                    </div>
+                    <button class="answer-toggle" onclick="toggleAnswer(this)">
+                        👁️ Показать ответ
+                    </button>
+                    <div class="answer-content">
+                        ${q.answer}
+                    </div>
+                `;
+                main.appendChild(card);
+            });
+            
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            if (window.innerWidth <= 768) {
+                document.getElementById('sidebar').classList.remove('open');
+            }
+        }
+
+        // Переключение sidebar на мобильных
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        // Инициализация
+        createSnowflakes();
+        createNavigation();
+        showQuestion(1);
+    </script>
+</body>
+</html>
